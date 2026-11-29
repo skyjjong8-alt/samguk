@@ -103,6 +103,7 @@ b{font-weight:700}
 .rmark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:1}
 .rmark .face{width:27px;height:27px;border-width:2px;box-shadow:0 0 0 1.5px #ffe39a,0 2px 6px #000a}
 .rmark i{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:11px;font-style:normal}
+.mbadge.ok{background:#2f9e44!important}
 .mbadge{position:absolute;transform:translate(-50%,-50%);background:#e8604e;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:8px;text-align:center;line-height:16px;padding:0 3px;pointer-events:none;z-index:2;box-shadow:0 1px 3px #000a}
 .mstar{position:absolute;transform:translate(-50%,-50%);color:#ffd166;font-size:16px;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;z-index:2}
 .mjail{position:absolute;transform:translate(-50%,-50%);font-size:13px;filter:drop-shadow(0 0 2px #000);pointer-events:none;z-index:2}
@@ -244,7 +245,12 @@ const CITY = {
   '신야':[250,360,300,250],'양양':[240,400,500,450],'강하':[330,410,350,350],'강릉':[220,445,500,400],'영안':[165,410,250,250],
   '장사':[290,480,400,350],'무릉':[210,495,300,200],'영릉':[255,540,300,200],'계양':[320,545,250,200],'남해':[400,570,300,350],
   '교지':[190,580,300,300],'재동':[85,335,250,200],'성도':[50,400,550,450],'강주':[120,450,350,300],'건녕':[95,505,300,200],
-  '운남':[35,540,250,200]
+  '운남':[35,540,250,200],
+  // 추가 도시 20곳
+  '대':[330,70,250,200],'하간':[375,115,400,300],'요서':[525,85,250,200],'낙랑':[588,108,250,250],'제남':[488,215,350,300],
+  '동래':[582,180,300,300],'하동':[222,170,400,300],'진창':[95,272,300,200],'무도':[38,300,200,150],'금성':[18,190,250,200],
+  '단양':[495,452,350,300],'예장':[432,512,350,250],'건안':[505,548,250,200],'의도':[178,458,250,200],'낭중':[152,368,300,200],
+  '건위':[52,462,300,250],'월수':[12,492,200,150],'장가':[148,522,200,150],'창오':[302,592,250,250],'합포':[243,604,200,250]
 };
 const EDGES = [
   ['양평','북평'],['북평','계'],['계','남피'],['남피','평원'],['남피','업'],['업','상당'],['상당','진양'],['상당','하내'],
@@ -256,8 +262,24 @@ const EDGES = [
   ['완','신야'],['신야','양양'],['양양','강릉'],['양양','강하'],['여남','강하'],['여남','수춘'],['초','수춘'],['하비','광릉'],
   ['수춘','광릉'],['수춘','여강'],['광릉','건업'],['여강','건업'],['여강','시상'],['여강','강하'],['건업','오'],['오','회계'],
   ['회계','시상'],['시상','강하'],['시상','장사'],['강하','장사'],['강릉','장사'],['강릉','무릉'],['무릉','영릉'],['장사','영릉'],
-  ['장사','계양'],['영릉','계양'],['계양','남해'],['회계','남해'],['영릉','교지'],['진양','계']
+  ['장사','계양'],['영릉','계양'],['계양','남해'],['회계','남해'],['영릉','교지'],
+  // 추가 도시의 길
+  ['대','진양'],['대','계'],['하간','계'],['하간','남피'],['하간','업'],['요서','북평'],['요서','양평'],['낙랑','양평'],['낙랑','요서'],
+  ['제남','평원'],['제남','북해'],['제남','복양'],['제남','소패'],['동래','북해'],['하동','진양'],['하동','하내'],['하동','홍농'],
+  ['진창','장안'],['진창','천수'],['진창','한중'],['무도','천수'],['무도','한중'],['무도','재동'],['금성','서량'],['금성','무위'],['금성','천수'],
+  ['단양','건업'],['단양','오'],['단양','회계'],['단양','시상'],['예장','시상'],['예장','건안'],['예장','남해'],['건안','회계'],['건안','남해'],
+  ['의도','강릉'],['의도','영안'],['의도','무릉'],['낭중','한중'],['낭중','재동'],['낭중','강주'],['낭중','영안'],
+  ['건위','성도'],['건위','강주'],['건위','건녕'],['건위','월수'],['월수','운남'],['장가','건녕'],['장가','교지'],['장가','무릉'],
+  ['창오','계양'],['창오','영릉'],['창오','남해'],['창오','합포'],['합포','교지']
 ];
+// 시나리오별 추가 도시의 주인 (그 시나리오에 있는 세력일 때만 적용)
+const EXTRA_OWN={
+  s190:{'하간':'한복','요서':'공손찬','낙랑':'공손도','동래':'공융','하동':'동탁','진창':'동탁','금성':'마등','의도':'유표','낭중':'유언','건위':'유언','창오':'사섭','합포':'사섭','대':'장연'},
+  s196:{'하간':'원소','동래':'원소','요서':'공손찬','낙랑':'공손도','제남':'조조','하동':'양봉','진창':'이각','금성':'마등','무도':'마등','대':'장연','단양':'손책','의도':'유표','낭중':'유장','건위':'유장','월수':'유장','창오':'사섭','합포':'사섭'},
+  s200:{'하간':'원소','대':'원소','요서':'원소','동래':'원소','낙랑':'공손도','제남':'조조','하동':'조조','진창':'조조','금성':'마등','무도':'마등','단양':'손책','예장':'손책','건안':'손책','의도':'유표','낭중':'유장','건위':'유장','월수':'유장','창오':'사섭','합포':'사섭'},
+  s208:{'하간':'조조','대':'조조','요서':'조조','제남':'조조','동래':'조조','하동':'조조','진창':'조조','의도':'조조','낙랑':'공손강','금성':'마초','무도':'마초','단양':'손권','예장':'손권','건안':'손권','낭중':'유장','건위':'유장','월수':'유장','창오':'사섭','합포':'사섭'},
+  s221:{'하간':'조비','대':'조비','요서':'조비','제남':'조비','동래':'조비','하동':'조비','진창':'조비','금성':'조비','무도':'조비','낙랑':'공손공','단양':'손권','예장':'손권','건안':'손권','의도':'손권','창오':'손권','합포':'손권','낭중':'유비','건위':'유비','월수':'유비','장가':'유비'}
+};
 
 // 장수: 이름,무력,지력,통솔,매력,등장년,퇴장년,고향
 // 등장년 전에는 나오지 않고(그 해가 되면 고향에 숨은 인재로 나타남), 퇴장년 이후 시나리오에는 나오지 않습니다.
@@ -302,7 +324,7 @@ const GDB = `조조,72,91,96,96,174,220,초
 사마소,60,86,84,76,228,265,하내
 사마부,30,80,40,80,200,272,하내
 장료,92,78,92,80,184,222,진양
-서황,90,74,86,66,190,227,하내
+서황,90,74,86,66,190,227,하동
 장합,90,68,86,64,184,231,남피
 악진,84,50,76,60,190,218,복양
 우금,78,70,84,60,190,222,복양
@@ -353,7 +375,7 @@ const GDB = `조조,72,91,96,96,174,220,초
 공손공,30,40,30,40,205,228,양평
 공손연,74,60,70,50,215,238,양평
 유비,73,74,78,99,184,223,계
-관우,97,75,95,93,184,219,하내
+관우,97,75,95,93,184,219,하동
 장비,98,30,85,45,184,222,계
 조운,96,76,91,85,187,229,업
 제갈량,38,100,92,94,207,234,양양
@@ -378,7 +400,7 @@ const GDB = `조조,72,91,96,96,174,220,초
 관평,82,64,74,70,200,219,하내
 관흥,86,60,76,70,220,234,하내
 장포,88,40,72,60,220,229,계
-장익,72,64,74,60,210,264,성도
+장익,72,64,74,60,210,264,건위
 요화,74,60,70,60,195,264,양양
 왕평,78,72,82,60,210,248,강주
 마충,70,60,70,60,220,249,강주
@@ -416,7 +438,7 @@ const GDB = `조조,72,91,96,96,174,220,초
 정보,76,74,82,72,184,215,북평
 황개,82,64,80,70,184,215,영릉
 한당,78,48,72,58,184,227,북평
-태사자,93,66,80,74,190,206,북해
+태사자,93,66,80,74,190,206,동래
 장소,20,90,40,80,190,236,하비
 장굉,20,86,30,76,195,212,광릉
 노숙,54,92,82,88,195,217,하비
@@ -528,7 +550,7 @@ const GDB = `조조,72,91,96,96,174,220,초
 한호,50,72,70,70,192,220,하내
 조엄,30,76,50,70,195,245,허창
 임준,40,76,60,76,190,204,진류
-가규,50,80,70,70,200,228,하내
+가규,50,80,70,70,200,228,하동
 진교,30,76,40,70,200,237,광릉
 원환,30,76,30,80,190,220,여남
 양습,40,76,60,70,200,230,초
@@ -589,9 +611,9 @@ const GDB = `조조,72,91,96,96,174,220,초
 장화,20,84,20,70,255,300,계
 진복,20,80,20,70,215,226,재동
 허정,20,74,30,82,190,222,여남
-고정,60,30,60,50,215,225,건녕
+고정,60,30,60,50,215,225,월수
 옹개,70,40,60,50,215,225,건녕
-주포,60,30,50,40,215,225,건녕
+주포,60,30,50,40,215,225,장가
 유심,30,60,30,80,255,263,성도
 곽익,50,70,60,60,240,270,양양
 손유,70,60,70,70,200,215,오
@@ -642,7 +664,7 @@ const GDB = `조조,72,91,96,96,174,220,초
 서간,20,76,20,60,200,218,북해
 응창,20,72,20,60,200,217,여남
 완우,20,74,20,60,200,212,진류
-위기,20,78,30,70,195,229,하내
+위기,20,78,30,70,195,229,하동
 두습,30,78,40,70,195,240,허창
 유이,20,76,20,60,200,221,완
 하기,30,74,40,74,195,223,진류
@@ -669,9 +691,9 @@ const GDB = `조조,72,91,96,96,174,220,초
 사마주,60,60,70,70,250,283,하내
 사마준,60,60,70,70,250,286,하내
 사마량,40,50,50,60,250,291,하내
-비시,30,72,30,60,214,240,성도
+비시,30,72,30,60,214,240,건위
 왕련,20,76,20,60,214,223,완
-양홍,30,78,40,70,214,228,성도
+양홍,30,78,40,70,214,228,건위
 하지,20,72,20,60,220,250,성도
 동화,20,78,20,80,214,221,강릉
 등방,40,60,60,60,214,222,강릉
@@ -752,7 +774,53 @@ const GDB = `조조,72,91,96,96,174,220,초
 손패,30,50,30,50,235,250,오
 손량,20,60,20,60,252,260,오
 허소,20,80,20,80,184,195,여남
-정태,30,74,30,70,184,192,허창`;
+정태,30,74,30,70,184,192,허창
+유의,50,60,50,50,190,210,요서
+비연,70,40,60,40,220,238,양평
+양조,60,40,50,40,220,238,낙랑
+공손황,30,50,30,50,215,238,양평
+관녕,10,86,10,90,190,241,북해
+병원,20,82,20,80,190,211,동래
+왕렬,20,80,20,86,190,218,진양
+이부,50,74,50,60,200,220,하간
+초촉,60,40,50,40,195,207,대
+선우보,60,50,60,60,190,220,계
+염유,70,50,60,70,190,220,대
+전주,40,80,50,80,190,214,계
+유화,30,60,40,60,190,200,계
+오돈,60,40,50,40,190,220,제남
+윤례,60,40,50,40,190,220,제남
+배잠,30,76,40,70,195,244,하동
+위고,50,50,50,40,195,205,하동
+곽원,70,40,60,40,195,202,하동
+강서,60,60,60,60,200,220,천수
+위강,30,60,30,70,200,212,장안
+염온,40,60,40,70,200,212,천수
+소칙,50,70,60,70,200,223,진창
+황화,60,30,50,30,210,221,금성
+아귀,70,30,50,40,200,214,무도
+천만,70,30,50,40,200,220,무도
+조랑,70,40,60,50,190,210,단양
+비잔,60,30,50,40,200,210,단양
+홍명,60,30,50,30,200,205,건안
+팽기,60,30,50,40,220,227,예장
+손하,60,50,60,60,190,204,오
+규람,60,30,50,30,195,204,단양
+대원,60,30,50,30,195,204,단양
+신탐,60,50,60,50,210,230,상용
+신의,60,50,60,50,210,235,상용
+습정,20,70,20,70,214,240,양양
+진수,20,84,20,60,250,297,낭중
+고상,70,40,60,40,220,240,의도
+찬습,50,50,50,60,215,240,건녕
+맹염,70,40,60,50,220,240,건녕
+왕항,50,60,50,60,220,240,운남
+대량,50,50,50,50,220,230,합포
+장진,30,50,30,50,195,206,창오
+관로,10,90,10,70,225,256,평원
+맹건,20,74,20,60,200,230,여남
+석도,30,72,30,60,200,230,허창
+방림,30,60,30,50,210,240,양양`;
 
 // 시나리오: 세력마다 [색, 군주, 도시들(첫 번째가 본거지), 장수들]. 장수 이름@도시 로 위치 지정 가능.
 const SCEN = [
@@ -1099,6 +1167,7 @@ function scenLayout(sc){
   for(const n in BASE){if(gens[n])continue;const b=BASE[n];
     if(b.to<=sc.year)continue;
     gens[n]={force:null,city:b.home,status:b.from<=sc.year?'hidden':'unborn'};}
+  const ex=EXTRA_OWN[sc.id]||{};for(const c in ex)if(sc.forces[ex[c]]&&!owner[c])owner[c]=ex[c];
   return {gens,owner};
 }
 function newGame(sid,pf){
@@ -1184,12 +1253,18 @@ function importSave(){
 }
 function migrate(){G().forEach(g=>{if(g.loy===undefined)g.loy=defLoy(g.name);if(g.jail===undefined)g.jail=0;
   // 등장 시기 변경을 진행 중인 게임에도 반영 (아직 안 나온 장수만)
-  if(g.status==='unborn'&&BASE[g.name]){g.debut=Math.min(g.debut||9999,BASE[g.name].from);if(g.debut<=S.year)g.status='hidden';}});}
+  if(g.status==='unborn'&&BASE[g.name]){g.debut=Math.min(g.debut||9999,BASE[g.name].from);if(g.debut<=S.year)g.status='hidden';}});
+  // 새로 추가된 도시는 공백지(의용군)로 생김
+  for(const k in CITY)if(!S.cities[k]){const [x,y,a,c]=CITY[k];S.cities[k]={id:k,x,y,owner:null,troops:2000,agri:a,comm:c};}
+  // 새로 추가된 장수는 고향에 숨은 인재(또는 나중에 등장)로
+  for(const n in BASE)if(!S.gens[n]){const b=BASE[n];if(b.to<=S.year||!S.cities[b.home])continue;
+    S.gens[n]={id:n,name:n,war:b.war,int:b.int,lead:b.lead,cha:b.cha,force:null,city:b.home,status:b.from<=S.year?'hidden':'unborn',debut:b.from,acted:false,visits:0,prev:null,loy:defLoy(n),jail:0};}
+}
 function continueGame(){const s=loadSave();if(!s||s.ver!==SAVE_VER)return showTitle('지도가 51개 도시로 바뀌어 예전 게임은 이어할 수 없어요. 새 게임을 시작해 주세요.');
   S=s;migrate();$('#title').classList.remove('on');UI.sel=homeCity();UI.center=true;render();}
 function showScen(){
   const t=$('#title');
-  t.innerHTML=`<h3 style="margin:0 0 4px">시대를 선택하세요</h3><div style="color:var(--dim);font-size:13px;margin-bottom:12px">도시 51개 · 장수 ${Object.keys(BASE).length}명</div>
+  t.innerHTML=`<h3 style="margin:0 0 4px">시대를 선택하세요</h3><div style="color:var(--dim);font-size:13px;margin-bottom:12px">도시 ${Object.keys(CITY).length}개 · 장수 ${Object.keys(BASE).length}명</div>
   <div class="fsel" style="grid-template-columns:1fr">${SCEN.map(sc=>{
     const n=Object.keys(sc.forces).length;
     return `<button class="fcard" style="flex-direction:column;align-items:flex-start;gap:4px" onclick="showSelect('${sc.id}')">
@@ -1224,8 +1299,8 @@ function render(){
   const v=$('#view');
   const mb0=$('#mapbox'),keep=mb0?[mb0.scrollLeft,mb0.scrollTop]:null;
   if(UI.tab==='map')v.innerHTML=`${moveBar()}<div class="mapouter"><div class="mapbox" id="mapbox">${mapSVG()}</div></div>`
-    +`<div class="maptools"><div class="maplegend"><span>👑군주</span><span><b style="color:#ffd166">★</b>재야</span><span>⛓️감옥</span><span><b style="color:#e8604e">●</b>쉬는 장수</span></div>
-      <div class="zbar"><button onclick="zoomMap(-1)" aria-label="축소">－</button><button onclick="zoomMap(1)" aria-label="확대">＋</button><button onclick="UI.sel=homeCity();UI.center=true;render()" style="font-size:14px" aria-label="본거지로">🏯</button></div></div>`
+    +`<div class="maptools"><div class="maplegend"><span>👑군주</span><span><b style="color:#ffd166">★</b>재야</span><span>⛓️감옥</span><span><b style="color:#2f9e44">●</b>장수 수(행동 가능)</span><span><b style="color:#e8604e">●</b>모두 행동함</span></div>
+      <div class="zbar"><button onclick="openDistribute()" style="font-size:15px" aria-label="장수 균등 배분">⚖️</button><button onclick="zoomMap(-1)" aria-label="축소">－</button><button onclick="zoomMap(1)" aria-label="확대">＋</button><button onclick="UI.sel=homeCity();UI.center=true;render()" style="font-size:14px" aria-label="본거지로">🏯</button></div></div>`
     +lordsRow()+tipBar()+`<div class="pan">${cityPanel()}</div>`;
   else if(UI.tab==='gens')v.innerHTML=gensTab();
   else if(UI.tab==='dex')v.innerHTML=dexTab();
@@ -1256,7 +1331,7 @@ function mapSVG(){
   const P=(x,y)=>`left:${(x/MAP_W*100).toFixed(2)}%;top:${(y/MAP_H*100).toFixed(2)}%`;
   Object.values(S.cities).forEach(c=>{
     const col=c.owner?S.forces[c.owner].color:'#5a4a38';const mine=c.owner===S.player;
-    const idle=mine?idleIn(c.id).length:0;
+    const idle=mine?idleIn(c.id).length:0,nMine=mine?gensAt(c.id,'serve',S.player).length:0;
     const nFree=gensAt(c.id,'free').length,nJail=gensAt(c.id,'prisoner').length;
     s+=`<g onclick="selCity('${c.id}')">`;
     if(UI.hl&&c.owner===UI.hl)s+=`<circle cx="${c.x}" cy="${c.y}" r="19" fill="${col}" opacity=".35"/>`;
@@ -1269,7 +1344,7 @@ function mapSVG(){
     s+=`<text x="${c.x}" y="${c.y+22}" class="cn">${c.id}</text>`;
     s+=`<text x="${c.x}" y="${c.y+31}" class="cnt">${(c.troops/1000).toFixed(1)}k</text>`;
     s+='</g>';
-    if(idle)o+=`<div class="mbadge" style="${P(c.x+12,c.y-10)}">${idle}</div>`;
+    if(nMine)o+=`<div class="mbadge ${idle?'ok':'no'}" style="${P(c.x+12,c.y-10)}">${nMine}</div>`;
     if(nFree)o+=`<div class="mstar" style="${P(c.x-13,c.y-10)}">★</div>`;
     if(nJail)o+=`<div class="mjail" style="${P(c.x-14,c.y+5)}">⛓️</div>`;
   });
@@ -1335,8 +1410,71 @@ function gensTab(){
   const k=UI.sort;
   gs.sort((a,b)=>k==='r'?byStar(a,b):k==='city'?a.city.localeCompare(b.city):k==='loy'?(a.loy-b.loy||byStar(a,b)):b[k]-a[k]);
   return `<div class="sorts">${sorts.map(([s,n])=>`<button class="${UI.sort===s?'on':''}" onclick="UI.sort='${s}';render()">${n}</button>`).join('')}</div>
-  <div class="pan"><div class="sec"><span>보유 장수 ${gs.length}명</span><span>행동 가능 ${gs.filter(g=>!g.acted).length}</span></div>
+  <div class="pan"><button class="btn pri" style="margin:0 0 8px" onclick="openDistribute()">⚖️ 장수 균등 배분</button>
+  <div class="sec"><span>보유 장수 ${gs.length}명</span><span>행동 가능 ${gs.filter(g=>!g.acted).length}</span></div>
   ${gs.map(g=>card(g,`📍 ${g.city}${isRuler(g)?' · 👑 군주':' · '+loyTag(g)}`,`showGen('${g.id}')`)).join('')||'<div class="hint">장수가 없습니다</div>'}</div>`;
+}
+/* ---------- 장수 균등 배분 ---------- */
+// 아군 땅으로 이어진 도시 묶음(이동 가능한 범위)
+function ownComps(){
+  const own=citiesOf(S.player).map(c=>c.id),seen=new Set(),comps=[];
+  own.forEach(c=>{if(seen.has(c))return;const comp=[c];seen.add(c);
+    for(let i=0;i<comp.length;i++)(ADJ[comp[i]]||[]).forEach(n=>{if(!seen.has(n)&&S.cities[n].owner===S.player){seen.add(n);comp.push(n);}});
+    comps.push(comp);});
+  return comps;
+}
+// 고른 등급의 장수로 도시별 장수 수를 고르게. 낮은 등급부터 먼저 고르게 나누고, 남는 자리는 다음 등급으로 채움.
+function planDistribute(stars){
+  const moves=[],result={};
+  for(const comp of ownComps()){
+    const gens=G().filter(g=>g.force===S.player&&g.status==='serve'&&comp.includes(g.city));
+    comp.forEach(c=>result[c]=gens.filter(g=>g.city===c).length);
+    if(comp.length<2)continue;
+    const pool=gens.filter(g=>!isRuler(g)&&stars.has(rarity(g)));
+    if(!pool.length)continue;
+    const fixed={},cap={};comp.forEach(c=>{fixed[c]=gens.filter(g=>g.city===c&&!pool.includes(g)).length;cap[c]=0;});
+    // 1) 도시별 총 장수 수가 같아지도록 몇 명씩 받을지
+    for(let i=0;i<pool.length;i++){let b=null;comp.forEach(c=>{if(b===null||fixed[c]+cap[c]<fixed[b]+cap[b])b=c;});cap[b]++;}
+    // 2) 그 자리를 낮은 등급부터 고르게 채움
+    const tiers=[...stars].sort((x,y)=>x-y),want={};comp.forEach(c=>want[c]={});
+    const left={...cap};
+    tiers.forEach(t=>{let n=pool.filter(g=>rarity(g)===t).length;const cnt={};comp.forEach(c=>cnt[c]=0);
+      while(n>0){let b=null;comp.forEach(c=>{if(left[c]<=0)return;if(b===null||cnt[c]<cnt[b]||(cnt[c]===cnt[b]&&left[c]>left[b]))b=c;});if(b===null)break;cnt[b]++;left[b]--;n--;}
+      comp.forEach(c=>want[c][t]=cnt[c]);});
+    // 3) 제자리에 둘 수 있는 장수는 그대로(강한 장수 우선), 남는 장수만 이동
+    tiers.forEach(t=>{const surplus=[],deficit=[];
+      comp.forEach(c=>{const here=pool.filter(g=>rarity(g)===t&&g.city===c).sort(byStar),w=want[c][t];
+        here.slice(w).forEach(g=>surplus.push(g));for(let k=here.length;k<w;k++)deficit.push(c);});
+      surplus.forEach((g,i)=>{if(deficit[i])moves.push({g,from:g.city,to:deficit[i]});});});
+    comp.forEach(c=>result[c]=fixed[c]+cap[c]);
+  }
+  return {moves,result};
+}
+function openDistribute(){
+  if(!UI.dist)UI.dist=new Set([1]);
+  const s=UI.dist,my=myGens().filter(g=>!isRuler(g));
+  const p=planDistribute(s),comps=ownComps().filter(c=>c.length>1);
+  const cnt=r=>my.filter(g=>rarity(g)===r).length;
+  const sel=my.filter(g=>s.has(rarity(g))).length;
+  const resRows=citiesOf(S.player).map(c=>{const now=gensAt(c.id,'serve',S.player).length,after=p.result[c.id];
+    return `<span class="diff" style="background:var(--panel2);color:var(--text)">${c.id} ${now}${after!==now?`→<b style="color:var(--gold)">${after}</b>`:''}</span>`;}).join(' ');
+  reModal(`<h3>⚖️ 장수 균등 배분</h3>
+    <div class="sub">옮길 등급을 고르세요. 도시마다 장수 수를 똑같이 맞추고, <b>낮은 등급부터</b> 먼저 고르게 나눈 뒤 모자란 자리는 다음 등급으로 채워요. 군주와 고르지 않은 등급은 움직이지 않아요.</div>
+    <div class="row2" style="flex-wrap:wrap;margin-bottom:8px">${[1,2,3,4,5].map(r=>`<button class="btn" style="margin:0;height:42px;min-width:58px;${s.has(r)?'background:var(--gold);color:#2a1a08;border:0':''}" onclick="UI.dist.has(${r})?UI.dist.delete(${r}):UI.dist.add(${r});openDistribute()"><span class="st r${r}" style="${s.has(r)?'color:#2a1a08':''}">${'★'.repeat(r)}</span><br><small>${cnt(r)}명</small></button>`).join('')}</div>
+    <div class="sub">선택한 장수 <b>${sel}</b>명 · 이동할 장수 <b style="color:var(--gold)">${p.moves.length}</b>명${comps.length>1?` · 아군 땅이 ${comps.length}곳으로 나뉘어 있어 각각 따로 맞춰요`:''}</div>
+    <div class="sec"><span>도시별 장수 수 (지금 → 배분 후)</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">${resRows}</div>
+    <div class="sub">옮겨진 장수는 이번 달 행동을 한 것으로 처리돼요. 병력은 움직이지 않아요.</div>
+    <button class="btn pri" onclick="runDistribute()" ${p.moves.length?'':'disabled'}>⚖️ 배분 실행 (${p.moves.length}명 이동)</button>
+    <button class="btn" onclick="closeModal()">닫기</button>`);
+}
+function runDistribute(){
+  const p=planDistribute(UI.dist);if(!p.moves.length)return toast('옮길 장수가 없습니다');
+  p.moves.forEach(m=>{m.g.city=m.to;m.g.acted=true;});
+  save();UI.tab='map';render();
+  openModal(`<h3>⚖️ 배분 완료 — ${p.moves.length}명 이동</h3>
+    ${p.moves.sort((a,b)=>a.to.localeCompare(b.to)).map(m=>`<div class="arow">${face(m.g,'sm')}<b>${m.g.name}</b><span class="st r${rarity(m.g)}">${'★'.repeat(rarity(m.g))}</span><span class="what">${m.from} → ${m.to}</span></div>`).join('')}
+    <button class="btn pri" onclick="closeModal()">확인</button>`);
 }
 function dexTab(){
   const all=G().slice().sort((a,b)=>rarity(b)-rarity(a)||total(b)-total(a));
@@ -1366,7 +1504,7 @@ function menuTab(){
   return `<div class="pan">
   <button class="btn" style="margin-top:0" onclick="openHelp()">📖 게임 방법</button>
   <button class="btn" onclick="if(confirm('지금 게임을 버리고 새로 시작할까요?'))showScen(),$('#title').classList.add('on')">🔄 새 게임</button>
-  <div class="hint" style="font-size:12px;padding:10px">행동할 때마다 자동 저장됩니다.<br>슬롯 저장·불러오기는 맨 위 💾저장 · 📂불러오기 버튼<br>천하쟁패 v11</div></div>`;
+  <div class="hint" style="font-size:12px;padding:10px">행동할 때마다 자동 저장됩니다.<br>슬롯 저장·불러오기는 맨 위 💾저장 · 📂불러오기 버튼<br>천하쟁패 v14</div></div>`;
 }
 function forcesTab(){
   const list=Object.values(S.forces).filter(f=>f.alive).map(f=>{const cs=citiesOf(f.name);
