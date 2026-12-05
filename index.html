@@ -104,6 +104,8 @@ b{font-weight:700}
 .rmark .face{width:27px;height:27px;border-width:2px;box-shadow:0 0 0 1.5px #ffe39a,0 2px 6px #000a}
 .rmark i{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:11px;font-style:normal}
 .mbadge.ok{background:#2f9e44!important}
+.mbadge.gold{background:linear-gradient(#ffe08a,#d4a020)!important;color:#2a1a08!important}
+.mbadge.g5{box-shadow:0 0 0 2px #ffd166,0 1px 4px #000a!important}
 .mbadge{position:absolute;transform:translate(-50%,-50%);background:#e8604e;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:8px;text-align:center;line-height:16px;padding:0 3px;pointer-events:none;z-index:2;box-shadow:0 1px 3px #000a}
 .mstar{position:absolute;transform:translate(-50%,-50%);color:#ffd166;font-size:16px;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;z-index:2}
 .mjail{position:absolute;transform:translate(-50%,-50%);font-size:13px;filter:drop-shadow(0 0 2px #000);pointer-events:none;z-index:2}
@@ -929,7 +931,7 @@ const FAV={조운:'유비',제갈량:'유비',방통:'유비',서서:'유비',�
 function favOf(n){return FAV[n]?FAV[n].split('·').filter(Boolean):[];}
 // 장수 등장 시기 조절
 // 1) 모두 DEBUT_EARLY년 앞당김  2) KEEP_UNTIL년 이후 등장은 비율대로 압축해서 가장 늦은 등장이 LAST_DEBUT년이 되게 함
-const DEBUT_EARLY=5, KEEP_UNTIL=195, LAST_DEBUT=230;
+const DEBUT_EARLY=5, KEEP_UNTIL=195, LAST_DEBUT=210;
 const BASE={};
 GDB.split('\n').forEach(l=>{const a=l.trim().split(',');if(a.length<8)return;BASE[a[0]]={name:a[0],war:+a[1],int:+a[2],lead:+a[3],cha:+a[4],from:+a[5]-DEBUT_EARLY,to:+a[6],home:a[7]};});
 {const maxF=Math.max(...Object.values(BASE).map(b=>b.from));
@@ -1299,7 +1301,7 @@ function render(){
   const v=$('#view');
   const mb0=$('#mapbox'),keep=mb0?[mb0.scrollLeft,mb0.scrollTop]:null;
   if(UI.tab==='map')v.innerHTML=`${moveBar()}<div class="mapouter"><div class="mapbox" id="mapbox">${mapSVG()}</div></div>`
-    +`<div class="maptools"><div class="maplegend"><span>👑군주</span><span><b style="color:#ffd166">★</b>재야</span><span>⛓️감옥</span><span><b style="color:#2f9e44">●</b>장수 수(행동 가능)</span><span><b style="color:#e8604e">●</b>모두 행동함</span></div>
+    +`<div class="maptools"><div class="maplegend"><span>👑군주</span><span><b style="color:#ffd166">★</b>재야</span><span>⛓️감옥</span><span><b style="color:#2f9e44">●</b>장수 수(행동 가능)</span><span><b style="color:#e0b45a">●</b>★5 있음</span><span><b style="color:#e8604e">●</b>모두 행동함</span></div>
       <div class="zbar"><button onclick="openDistribute()" style="font-size:15px" aria-label="장수 균등 배분">⚖️</button><button onclick="zoomMap(-1)" aria-label="축소">－</button><button onclick="zoomMap(1)" aria-label="확대">＋</button><button onclick="UI.sel=homeCity();UI.center=true;render()" style="font-size:14px" aria-label="본거지로">🏯</button></div></div>`
     +lordsRow()+tipBar()+`<div class="pan">${cityPanel()}</div>`;
   else if(UI.tab==='gens')v.innerHTML=gensTab();
@@ -1344,7 +1346,8 @@ function mapSVG(){
     s+=`<text x="${c.x}" y="${c.y+22}" class="cn">${c.id}</text>`;
     s+=`<text x="${c.x}" y="${c.y+31}" class="cnt">${(c.troops/1000).toFixed(1)}k</text>`;
     s+='</g>';
-    if(nMine)o+=`<div class="mbadge ${idle?'ok':'no'}" style="${P(c.x+12,c.y-10)}">${nMine}</div>`;
+    if(nMine){const has5=gensAt(c.id,'serve',S.player).some(g=>rarity(g)>=5);
+      o+=`<div class="mbadge ${idle?(has5?'gold':'ok'):'no'}${has5?' g5':''}" style="${P(c.x+12,c.y-10)}">${nMine}</div>`;}
     if(nFree)o+=`<div class="mstar" style="${P(c.x-13,c.y-10)}">★</div>`;
     if(nJail)o+=`<div class="mjail" style="${P(c.x-14,c.y+5)}">⛓️</div>`;
   });
@@ -1410,7 +1413,7 @@ function gensTab(){
   const k=UI.sort;
   gs.sort((a,b)=>k==='r'?byStar(a,b):k==='city'?a.city.localeCompare(b.city):k==='loy'?(a.loy-b.loy||byStar(a,b)):b[k]-a[k]);
   return `<div class="sorts">${sorts.map(([s,n])=>`<button class="${UI.sort===s?'on':''}" onclick="UI.sort='${s}';render()">${n}</button>`).join('')}</div>
-  <div class="pan"><button class="btn pri" style="margin:0 0 8px" onclick="openDistribute()">⚖️ 장수 균등 배분</button>
+  <div class="pan"><div class="row2" style="margin-bottom:8px"><button class="btn pri" style="margin:0" onclick="openDistribute()">⚖️ 균등 배분</button><button class="btn pri" style="margin:0" onclick="openBulkReward()">🎁 전체 포상</button></div>
   <div class="sec"><span>보유 장수 ${gs.length}명</span><span>행동 가능 ${gs.filter(g=>!g.acted).length}</span></div>
   ${gs.map(g=>card(g,`📍 ${g.city}${isRuler(g)?' · 👑 군주':' · '+loyTag(g)}`,`showGen('${g.id}')`)).join('')||'<div class="hint">장수가 없습니다</div>'}</div>`;
 }
@@ -1442,11 +1445,26 @@ function planDistribute(stars){
     tiers.forEach(t=>{let n=pool.filter(g=>rarity(g)===t).length;const cnt={};comp.forEach(c=>cnt[c]=0);
       while(n>0){let b=null;comp.forEach(c=>{if(left[c]<=0)return;if(b===null||cnt[c]<cnt[b]||(cnt[c]===cnt[b]&&left[c]>left[b]))b=c;});if(b===null)break;cnt[b]++;left[b]--;n--;}
       comp.forEach(c=>want[c][t]=cnt[c]);});
-    // 3) 제자리에 둘 수 있는 장수는 그대로(강한 장수 우선), 남는 장수만 이동
-    tiers.forEach(t=>{const surplus=[],deficit=[];
-      comp.forEach(c=>{const here=pool.filter(g=>rarity(g)===t&&g.city===c).sort(byStar),w=want[c][t];
-        here.slice(w).forEach(g=>surplus.push(g));for(let k=here.length;k<w;k++)deficit.push(c);});
-      surplus.forEach((g,i)=>{if(deficit[i])moves.push({g,from:g.city,to:deficit[i]});});});
+    // 3) 자리 채우기: 전쟁 가능한 도시(적·공백지와 맞닿은 곳)에는 무력 높은 장수부터,
+    //    안쪽 도시에는 나머지. 같은 자리면 원래 있던 장수를 그대로 둠(불필요한 이동 줄이기)
+    const front=new Set(comp.filter(c=>(ADJ[c]||[]).some(n=>S.cities[n].owner!==S.player)));
+    tiers.forEach(t=>{
+      const mem=pool.filter(g=>rarity(g)===t).sort((a,b)=>b.war-a.war||b.lead-a.lead);
+      // 전선 도시 자리를 먼저, 도시끼리 번갈아 가며 (한 곳에 강자가 몰리지 않게)
+      const slots=[],fr=comp.filter(c=>front.has(c)),inn=comp.filter(c=>!front.has(c));
+      const rr=list=>{const cnt={};list.forEach(c=>cnt[c]=want[c][t]);let more=true;while(more){more=false;list.forEach(c=>{if(cnt[c]>0){slots.push(c);cnt[c]--;more=true;}});}};
+      rr(fr);rr(inn);
+      // 무력 순서대로 "전선 칸" 개수만큼은 전선 도시로, 나머지는 안쪽 도시로 — 같은 구역 안에서는 제자리 우선
+      const nFront=slots.filter(c=>front.has(c)).length;
+      const toFront=mem.slice(0,nFront),toInner=mem.slice(nFront);
+      [[toFront,slots.filter(c=>front.has(c))],[toInner,slots.filter(c=>!front.has(c))]].forEach(([gs,sl])=>{
+        const need={};sl.forEach(c=>need[c]=(need[c]||0)+1);
+        const wait=[];
+        gs.forEach(g=>{if(need[g.city]>0){need[g.city]--;}else wait.push(g);});
+        const open=[];Object.keys(need).forEach(c=>{for(let k=0;k<need[c];k++)open.push(c);});
+        wait.forEach((g,i)=>{if(open[i])moves.push({g,from:g.city,to:open[i]});});
+      });
+    });
     comp.forEach(c=>{result[c]=fixed[c]+cap[c];selNow[c]=cur[c];selAfter[c]=cap[c];});
   }
   return {moves,result,selNow,selAfter};
@@ -1461,7 +1479,7 @@ function openDistribute(){
     const sn=p.selNow[c.id],sa=p.selAfter[c.id];
     return `<span class="diff" style="background:var(--panel2);color:var(--text);font-weight:400">${c.id} <b>${sn===undefined?'-':sn}${sa!==undefined&&sa!==sn?`→<span style="color:var(--gold)">${sa}</span>`:''}</b> <small style="color:var(--dim)">(전체 ${after})</small></span>`;}).join(' ');
   reModal(`<h3>⚖️ 장수 균등 배분</h3>
-    <div class="sub">고른 등급의 장수만 <b>도시마다 같은 수</b>로 나눠요. <b>고르지 않은 등급(예: 공격용으로 모아 둔 ★4·★5)과 군주는 그대로</b> 있어서, 도시마다 전체 장수 수는 달라질 수 있어요. 낮은 등급부터 먼저 고르게 나눠요.</div>
+    <div class="sub">고른 등급의 장수만 <b>도시마다 같은 수</b>로 나눠요. <b>고르지 않은 등급(예: 공격용으로 모아 둔 ★4·★5)과 군주는 그대로</b> 있어서, 도시마다 전체 장수 수는 달라질 수 있어요. 낮은 등급부터 먼저 고르게 나누고, <b>⚔️ 전쟁 가능한 도시(적·공백지와 맞닿은 곳)에는 무력 높은 장수부터</b> 보내요.</div>
     <div class="row2" style="flex-wrap:wrap;margin-bottom:8px">${[1,2,3,4,5].map(r=>`<button class="btn" style="margin:0;height:42px;min-width:58px;${s.has(r)?'background:var(--gold);color:#2a1a08;border:0':''}" onclick="UI.dist.has(${r})?UI.dist.delete(${r}):UI.dist.add(${r});openDistribute()"><span class="st r${r}" style="${s.has(r)?'color:#2a1a08':''}">${'★'.repeat(r)}</span><br><small>${cnt(r)}명</small></button>`).join('')}</div>
     <div class="sub">선택한 장수 <b>${sel}</b>명 · 이동할 장수 <b style="color:var(--gold)">${p.moves.length}</b>명${comps.length>1?` · 아군 땅이 ${comps.length}곳으로 나뉘어 있어 각각 따로 맞춰요`:''}</div>
     <div class="sec"><span>도시별 고른 등급 장수 (지금 → 배분 후 · 괄호는 전체)</span></div>
@@ -1506,7 +1524,7 @@ function menuTab(){
   return `<div class="pan">
   <button class="btn" style="margin-top:0" onclick="openHelp()">📖 게임 방법</button>
   <button class="btn" onclick="if(confirm('지금 게임을 버리고 새로 시작할까요?'))showScen(),$('#title').classList.add('on')">🔄 새 게임</button>
-  <div class="hint" style="font-size:12px;padding:10px">행동할 때마다 자동 저장됩니다.<br>슬롯 저장·불러오기는 맨 위 💾저장 · 📂불러오기 버튼<br>천하쟁패 v15</div></div>`;
+  <div class="hint" style="font-size:12px;padding:10px">행동할 때마다 자동 저장됩니다.<br>슬롯 저장·불러오기는 맨 위 💾저장 · 📂불러오기 버튼<br>천하쟁패 v16</div></div>`;
 }
 function forcesTab(){
   const list=Object.values(S.forces).filter(f=>f.alive).map(f=>{const cs=citiesOf(f.name);
@@ -1573,25 +1591,56 @@ function doSearch(g,c){
 function loyMul(g){return g.force===S.player&&!isRuler(g)?(g.loy>=90?1.1:g.loy<50?0.9:1):1;}
 function loyTag(g){const c=g.loy>=90?'var(--green)':g.loy<50?'var(--red)':g.loy<70?'var(--gold)':'var(--text)';
   return `<span style="color:${c}">❤️충성 ${g.loy}${g.loy>=90?' 충신':g.loy<50?' 불만':''}</span>`;}
-const REWARDS=[[100,5,8,'금 100'],[300,15,20,'금 300'],[700,32,40,'금 700']];
+const LOY_COST=15; // 충성 1당 금
 function cmdReward(){
   const c=curCity();const gs=gensAt(c.id,'serve',S.player).filter(g=>!isRuler(g)&&g.loy<100);
   if(!gs.length)return toast('이 도시에 포상할 장수가 없습니다 (모두 충성 100)');
-  chooseGen(gs.sort((a,b)=>a.loy-b.loy||byStar(a,b)),'🎁 누구에게 포상할까?',g=>loyTag(g),g=>rewardPick(g.id),'포상은 장수의 행동을 쓰지 않아요. 충성이 낮은 장수부터 보여요.');
+  PK=g=>rewardPick(g.id);PL=gs.sort((a,b)=>a.loy-b.loy||byStar(a,b));
+  openModal(`<h3>🎁 누구에게 포상할까?</h3><div class="sub">포상은 장수의 행동을 쓰지 않아요. 충성 1 = 금 ${LOY_COST}</div>
+    <button class="btn pri" style="margin:0 0 8px" onclick="closeModal();openBulkReward()">🎁 모든 장수 한 번에 포상</button>
+    ${PL.map((g,i)=>card(g,loyTag(g),`pk(${i})`)).join('')}<button class="btn" onclick="closeModal()">취소</button>`);
 }
+// 한 명: 슬라이더로 원하는 충성(최대 100)까지 한 번에
 function rewardPick(id){
-  const g=S.gens[id],F=S.forces[S.player];
-  openModal(`<h3>🎁 ${g.name}에게 포상</h3>${card(g,loyTag(g))}
-    <div class="sub">가진 금 ${fmt(F.gold)} · 충성 90 이상이면 충신(내정·징병 +10%), 50 미만이면 불만(-10%)</div>
-    ${REWARDS.map(([cost,a,b,n],i)=>`<button class="citybtn" onclick="doReward('${id}',${i})" ${F.gold<cost?'disabled style="opacity:.4"':''}><b>💰 ${n}</b><small>충성 +${a}~${b} → 약 ${Math.min(100,g.loy+Math.round((a+b)/2))}</small></button>`).join('')}
-    <button class="btn" onclick="closeModal()">취소</button>`);
+  const g=S.gens[id];if(g.loy>=100)return toast(`${g.name}의 충성은 이미 100입니다`);
+  UI.rw={id,target:Math.min(100,Math.max(g.loy+10,90))};renderReward();
 }
-function doReward(id,i){
-  const g=S.gens[id],F=S.forces[S.player],[cost,a,b]=REWARDS[i];
-  if(F.gold<cost)return toast('금이 부족합니다');
-  const before=g.loy;F.gold-=cost;g.loy=Math.min(100,g.loy+ri(a,b));
-  closeModal();after();
+function rwCalc(){const g=S.gens[UI.rw.id];return {g,cost:(UI.rw.target-g.loy)*LOY_COST};}
+function renderReward(){
+  const {g,cost}=rwCalc(),F=S.forces[S.player],t=UI.rw.target;
+  reModal(`<h3>🎁 ${g.name}에게 포상</h3>${card(g,loyTag(g))}
+    <div class="sec"><span>목표 충성</span><b id="rwt" style="font-size:18px;color:var(--gold)">${g.loy} → ${t}</b></div>
+    <input type="range" min="${g.loy+1}" max="100" step="1" value="${t}" oninput="UI.rw.target=+this.value;const r=rwCalc();$('#rwt').textContent=r.g.loy+' → '+this.value;$('#rwc').textContent=fmt(r.cost);$('#rwgo').disabled=r.cost>S.forces[S.player].gold">
+    <div class="row2" style="margin:4px 0"><button class="btn" style="margin:0;height:38px" onclick="UI.rw.target=Math.min(100,S.gens[UI.rw.id].loy+10);renderReward()">+10</button><button class="btn" style="margin:0;height:38px" onclick="UI.rw.target=Math.max(S.gens[UI.rw.id].loy+1,90);renderReward()">90 (충신)</button><button class="btn" style="margin:0;height:38px" onclick="UI.rw.target=100;renderReward()">100</button></div>
+    <div class="sub">필요한 금 <b id="rwc" style="color:var(--gold)">${fmt(cost)}</b> / 가진 금 ${fmt(F.gold)} · 90 이상 충신(내정·징병 +10%), 50 미만 불만(-10%)</div>
+    <button class="btn pri" id="rwgo" onclick="doRewardTo()" ${cost>F.gold?'disabled':''}>🎁 포상하기</button><button class="btn" onclick="closeModal()">취소</button>`);
+}
+function doRewardTo(){
+  const {g,cost}=rwCalc(),F=S.forces[S.player];
+  if(cost>F.gold)return toast('금이 부족합니다');
+  const before=g.loy;F.gold-=cost;g.loy=UI.rw.target;closeModal();after();
   toast(`🎁 ${g.name}: 충성 ${before} → ${g.loy}${g.loy>=90&&before<90?' (충신이 되었다!)':''}`);
+}
+// 전체: 모든 내 장수의 충성을 한 번에 +N (100 넘지 않게)
+function openBulkReward(){UI.brw=UI.brw||{n:10};renderBulk();}
+function bulkCalc(){const n=UI.brw.n,gs=myGens().filter(g=>!isRuler(g)&&g.loy<100);
+  const pts=sum(gs,g=>Math.min(n,100-g.loy));return {gs,pts,cost:pts*LOY_COST};}
+function renderBulk(){
+  const {gs,cost}=bulkCalc(),F=S.forces[S.player],n=UI.brw.n;
+  const low=gs.filter(g=>g.loy<50).length,avg=gs.length?Math.round(sum(gs,g=>g.loy)/gs.length):100;
+  reModal(`<h3>🎁 모든 장수 한 번에 포상</h3>
+    <div class="sub">충성 100이 아닌 장수 <b>${gs.length}</b>명 (평균 충성 ${avg}${low?` · 불만 ${low}명`:''}). 모두 똑같이 올리고, 100은 넘지 않아요.</div>
+    <div class="sec"><span>모두 충성 올리기</span><b id="bwn" style="font-size:18px;color:var(--gold)">+${n}</b></div>
+    <input type="range" min="1" max="100" step="1" value="${n}" oninput="UI.brw.n=+this.value;const r=bulkCalc();$('#bwn').textContent='+'+this.value;$('#bwc').textContent=fmt(r.cost);$('#bwgo').disabled=!r.pts||r.cost>S.forces[S.player].gold">
+    <div class="row2" style="margin:4px 0"><button class="btn" style="margin:0;height:38px" onclick="UI.brw.n=10;renderBulk()">+10</button><button class="btn" style="margin:0;height:38px" onclick="UI.brw.n=20;renderBulk()">+20</button><button class="btn" style="margin:0;height:38px" onclick="UI.brw.n=100;renderBulk()">모두 100</button></div>
+    <div class="sub">필요한 금 <b id="bwc" style="color:var(--gold)">${fmt(cost)}</b> / 가진 금 ${fmt(F.gold)} (충성 1 = 금 ${LOY_COST})</div>
+    <button class="btn pri" id="bwgo" onclick="doBulkReward()" ${!gs.length||cost>F.gold?'disabled':''}>🎁 모두 포상하기</button><button class="btn" onclick="closeModal()">취소</button>`);
+}
+function doBulkReward(){
+  const {gs,pts,cost}=bulkCalc(),F=S.forces[S.player],n=UI.brw.n;
+  if(!pts)return toast('포상할 장수가 없습니다');if(cost>F.gold)return toast('금이 부족합니다');
+  F.gold-=cost;let up=0;gs.forEach(g=>{const b=g.loy;g.loy=Math.min(100,g.loy+n);if(b<90&&g.loy>=90)up++;});
+  closeModal();after();toast(`🎁 장수 ${gs.length}명 충성 +${n}${up?` · 새 충신 ${up}명`:''} (금 -${fmt(cost)})`);
 }
 function cmdDev(k){
   const c=curCity(),idle=needIdle(c);if(!idle)return;
